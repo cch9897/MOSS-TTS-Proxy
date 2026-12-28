@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1
 
 # ---------- Stage 1: Builder ----------
-FROM node:24-alpine AS builder
+FROM --platform=$BUILDPLATFORM node:24-alpine AS builder
 
 WORKDIR /app
 
@@ -20,6 +20,9 @@ RUN pnpm run build
 
 # ---------- Stage 2: Runner ----------
 FROM node:24-alpine AS runner
+
+LABEL org.opencontainers.image.source="https://github.com/cch9897/MOSS-TTS-Proxy" \
+      org.opencontainers.image.description="All-in-one MOSS-TTS intranet reverse proxy, usage analytics dashboard, and voice synthesis playground"
 
 WORKDIR /app
 

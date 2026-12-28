@@ -99,28 +99,52 @@ pnpm test        # 运行测试
 
 ### Docker 部署
 
+#### 方式一：直接拉取 GitHub CI 构建的官方镜像（推荐，支持 `linux/amd64` 与 `linux/arm64`）
+
 ```bash
-# 使用 docker compose 一键构建并启动（数据持久化在 ./data）
-docker compose up -d
+# 拉取最新镜像
+docker pull ghcr.io/cch9897/moss-tts-proxy:latest
+
+# 一键启动（数据持久化在当前目录 ./data）
+docker run -d \
+  --name moss-tts-proxy \
+  --restart unless-stopped \
+  -p 8787:8787 \
+  -v "$(pwd)/data:/app/data" \
+  -e MOSS_API_KEY="你的MOSS_API_KEY（可选，也可在网页端添加）" \
+  -e ADMIN_PASSWORD="你的控制台登录密码（留空则内网免密访问）" \
+  -e REQUIRE_CLIENT_KEY="true" \
+  ghcr.io/cch9897/moss-tts-proxy:latest
+```
+
+或使用 `docker compose` 直接拉取启动：
+
+```bash
+# 拉取预构建镜像并后台启动
+docker compose pull && docker compose up -d
 
 # 查看日志
 docker compose logs -f moss-tts-proxy
+
+# 更新到最新版本
+docker compose pull && docker compose up -d
 
 # 停止
 docker compose down
 ```
 
-也可以直接使用 Docker：
+#### 方式二：本地从源码构建镜像
 
 ```bash
+docker compose up -d --build
+# 或手动构建
 docker build -t moss-tts-proxy .
+```
 
-docker run -d \
-  --name moss-tts-proxy \
-  -p 8787:8787 \
-  -v "$(pwd)/data:/app/data" \
-  --env-file .env \
-  moss-tts-proxy
+启动后验证健康状态：
+
+```bash
+curl http://127.0.0.1:8787/health
 ```
 
 容器内置以下默认配置与健康检查：
