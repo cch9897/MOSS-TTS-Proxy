@@ -1,0 +1,16 @@
+services:
+  moss-tts-proxy:
+    build: .
+    ports:
+      - "8787:8787"
+    volumes:
+      - ./data:/app/data
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "8787"
+      DATABASE_PATH: "/app/data/moss-proxy.db"
+      MOSS_UPSTREAM_BASE_URL: "${MOSS_UPSTREAM_BASE_URL:-https://api.moss.cn}"
+      MOSS_API_KEY: "${MOSS_API_KEY:-}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"
+      REQUIRE_CLIENT_KEY: "${REQUIRE_CLIENT_KEY:-true}"
+    restart: unless-stopped
