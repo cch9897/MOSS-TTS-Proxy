@@ -44,6 +44,8 @@ const REQUEST_STRIP_HEADERS = new Set([
   'te',
   'trailer',
   'upgrade',
+  'expect',
+  'cookie',
   'accept-encoding',
   'authorization',
   'x-api-key',
